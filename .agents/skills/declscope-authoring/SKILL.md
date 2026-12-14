@@ -3,14 +3,14 @@ name: declscope-authoring
 description: "Write or change Go code in a repository that runs declscope, which shows as a .declscope.y*ml or baseline file, //declscope: comments, or declscope in CI. Read this before adding, naming or moving a declaration, a helper that several files use, or a test. Read it too before splitting a file, writing a //declscope: directive, or acting on a declscope diagnostic. Covers where code belongs, naming it accurately, and fixes that hide a problem."
 license: MIT
 x-embedded-by: declscope
-x-embedded-version: 0.26.0
-x-embedded-at: "2026-11-24T17:49:26Z"
-x-embedded-digest: "sha256:0aba51af437f4b09cadabdcde1a1cfb60e77f03cfc010b1d368d50ff33bab138"
+x-embedded-version: 0.27.0
+x-embedded-at: "2026-12-14T19:20:43Z"
+x-embedded-digest: "sha256:99978f77327717b99663529263f4fb11558931b756871661e7b5d5fad2328608"
 ---
 
 # Writing code under declscope
 
-Written against **declscope 0.26.0**. Check the version first with `declscope -V=full`: this describes how that release behaves, not how an older one does.
+Written against **declscope 0.27.0**. Check the version first with `declscope -V=full`: this describes how that release behaves, not how an older one does.
 
 This skill is for everyday work in a repository that already runs declscope. Introducing it, choosing its configuration, and clearing the whole repository's baseline are in [declscope-adoption](../declscope-adoption/SKILL.md), installed beside this one. Changing one package whose findings are baselined, including clearing its entries, is in [Changing a package that has a baseline](#changing-a-package-that-has-a-baseline). What each directive and config key means is in [the README](https://github.com/mpyw/declscope#readme).
 

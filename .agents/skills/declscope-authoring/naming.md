@@ -1,6 +1,6 @@
 # Naming under declscope
 
-This file is part of the [declscope-authoring](SKILL.md) skill. It applies only when the naming rule is on: `rules.naming.qualify` set to `always`, or to `ondemand` in a package with a second namespace. The namespace may sit anywhere in the name, but it must start a word. Its right edge may fall inside a word: `loadUserID` carries `user`, and `poweruserID` does not.
+This file is part of the [declscope-authoring](SKILL.md) skill. It applies only when the naming rule is on: `rules.naming.qualify` set to `always`, or to `ondemand` in a package with a second namespace. Under `ondemand`, a test file's declarations count the test files' namespaces too, and production code's do not. The namespace may sit anywhere in the name, but it must start a word. Its right edge may fall inside a word: `loadUserID` carries `user`, and `poweruserID` does not.
 
 Fields, interface methods, and methods written in their type's file are exempt. A method in another file must carry that file's namespace. So do helpers in a test file. `TestXxx`, `BenchmarkXxx`, `FuzzXxx` and `ExampleXxx` in a `_test.go` file are exempt, since `go test` finds them by name.
 
