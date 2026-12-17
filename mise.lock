@@ -32,32 +32,32 @@ url = "https://github.com/hashicorp/terraform-plugin-docs/releases/download/v0.2
 url_api = "https://api.github.com/repos/hashicorp/terraform-plugin-docs/releases/assets/400794887"
 
 [[tools."github:mpyw/declscope"]]
-version = "0.27.0"
+version = "0.28.0"
 backend = "github:mpyw/declscope"
-specifiers = ["0.27.0"]
+specifiers = ["0.28.0"]
 
 [tools."github:mpyw/declscope"."platforms.linux-arm64"]
-checksum = "sha256:4b59f15850316982885855a5057627afc6d3be192855729f71f89e828404bf70"
-url = "https://github.com/mpyw/declscope/releases/download/v0.27.0/declscope_0.27.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/mpyw/declscope/releases/assets/881326621"
+checksum = "sha256:7a23a4951f7db38960edf0b92202a07449f32d3f61a34cffb69957fda47e8cde"
+url = "https://github.com/mpyw/declscope/releases/download/v0.28.0/declscope_0.28.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/mpyw/declscope/releases/assets/894938984"
 provenance = "github-attestations"
 
 [tools."github:mpyw/declscope"."platforms.linux-x64"]
-checksum = "sha256:693c6e1fecce6845ebb1c6103ce946ec5efbad7fc4f3d4a818094920a078e31e"
-url = "https://github.com/mpyw/declscope/releases/download/v0.27.0/declscope_0.27.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/mpyw/declscope/releases/assets/881326613"
+checksum = "sha256:10460a4e82bc023f64b3907232f359f313b8355f7cc26b9205b3253a2c64d09c"
+url = "https://github.com/mpyw/declscope/releases/download/v0.28.0/declscope_0.28.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/mpyw/declscope/releases/assets/894938900"
 provenance = "github-attestations"
 
 [tools."github:mpyw/declscope"."platforms.macos-arm64"]
-checksum = "sha256:1cc84133bd7fef973350239a7024e0cd5c0d7c9eaac3b577405b929823e5f69a"
-url = "https://github.com/mpyw/declscope/releases/download/v0.27.0/declscope_0.27.0_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/mpyw/declscope/releases/assets/881326616"
+checksum = "sha256:c5a2c6c025b52fc38c2aeecb1295bf63a1fd83ec3a8e33672dc6ee8a7a34d26d"
+url = "https://github.com/mpyw/declscope/releases/download/v0.28.0/declscope_0.28.0_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/mpyw/declscope/releases/assets/894938982"
 provenance = "github-attestations"
 
 [tools."github:mpyw/declscope"."platforms.macos-x64"]
-checksum = "sha256:7c358fff4a8125841b035114720d1737b96fb0ab3500221b34dd5acd599bc5fe"
-url = "https://github.com/mpyw/declscope/releases/download/v0.27.0/declscope_0.27.0_darwin_amd64.tar.gz"
-url_api = "https://api.github.com/repos/mpyw/declscope/releases/assets/881326615"
+checksum = "sha256:fab0e3870bc546ebb31000c56150c75aec2af657209f4bf958480125d9db1fec"
+url = "https://github.com/mpyw/declscope/releases/download/v0.28.0/declscope_0.28.0_darwin_amd64.tar.gz"
+url_api = "https://api.github.com/repos/mpyw/declscope/releases/assets/894938897"
 provenance = "github-attestations"
 
 [[tools.go]]

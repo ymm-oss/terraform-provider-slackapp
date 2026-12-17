@@ -3,14 +3,14 @@ name: declscope-adoption
 description: Adopt declscope on an existing Go codebase and drive its diagnostics to zero. Read this when introducing declscope to a repository, when choosing its configuration, when running declscope shrink for the first time, or when clearing a declscope baseline. Covers sizing each rule before enabling it, reading the diagnostics as structure, the remedy for each shape, and the measurement traps that produce false confidence. For writing new code in a repository that already runs declscope, use declscope-authoring.
 license: MIT
 x-embedded-by: declscope
-x-embedded-version: 0.27.0
-x-embedded-at: "2026-12-14T19:20:43Z"
-x-embedded-digest: "sha256:d39cf1616991dfa5ed44708b7f1270401f2fa30aa6aef21975d6389c838b7146"
+x-embedded-version: 0.28.0
+x-embedded-at: "2026-12-17T09:59:21Z"
+x-embedded-digest: "sha256:bf14e6f42bccbe16fd89ad1ed2aac6b9e47bf1ce357c7b2c980598c6cbb2e233"
 ---
 
 # Adopting declscope
 
-Written against **declscope 0.27.0**. Check the version first with `declscope -V=full`: this describes how that release behaves, not how an older one does.
+Written against **declscope 0.28.0**. Check the version first with `declscope -V=full`: this describes how that release behaves, not how an older one does.
 
 **Read [the README](https://github.com/mpyw/declscope#readme) before the first decision.** This skill covers what to do about the diagnostics. What each directive means, and what the config accepts, is there.
 
@@ -63,6 +63,8 @@ Each file's patterns are read against **its own** directory, and anchor there wh
 ```bash
 declscope survey -format=json ./... | jq .totals.surplus.found
 ```
+
+**A `//declscope:shared` that only tests need is reported by `surplus`.** Upgrading to a version with `//declscope:shared(test)` adds these reports to a repository that wrote `shared` for its tests. Replace each such directive with `//declscope:shared(test)`. `-fix` does not rewrite a directive written on the declaration itself.
 
 An explicit `-config` replaces the repository's own config. Copy its keys in first when measuring a different mode.
 
@@ -166,7 +168,7 @@ declscope inspect -format=json <that package> # what shape it is in
 
 `-format` takes `markdown` (the default, readable in a terminal and paste-ready) or `json`. Read the JSON.
 
-Add `-test=false` once the first pass is read. In a large package, most of what crosses is test scaffolding. `export_test.go` reaching internals is what that file is for. It sorts above the crossings worth acting on.
+Add `-test=false` once the first pass is read. In a large package, most of what crosses is test scaffolding. `export_test.go` reaching internals is what that file is for. It sorts above the crossings worth acting on. Settle a crossing that only tests make with `//declscope:shared(test)`, not `//declscope:shared`. `inspect` counts it as `declared(test)`.
 
 **`survey` refuses to print a count it cannot stand behind.** It stops on a package that does not type-check, or that imports one that does not.
 
@@ -195,7 +197,7 @@ Do **not** move the baseline aside to measure: `survey` reports `baselined` as i
 
 **`edges[]` does not count findings.** One declaration reached from three namespaces is three rows and one finding, so the rows always outnumber `findings.boundary.reported`. Count distinct `declaration` values, or read `crossings[]`, or read the tally.
 
-An edge's `state` (`edges[].state`) is one of six:
+An edge's `state` (`edges[].state`) is one of seven:
 
 | State | Meaning |
 | --- | --- |
@@ -203,6 +205,7 @@ An edge's `state` (`edges[].state`) is one of six:
 | `baselined` | A finding, absorbed by the baseline |
 | `ignored` | A finding, silenced by an ignore |
 | `declared` | No finding: a `//declscope:shared` says it is shared |
+| `declared(test)` | No finding: the use is in a test file, and a `//declscope:shared(test)` admits it |
 | `open` | No finding: shared because nothing says otherwise, which is most exported API |
 | `unchecked` | No finding: `rules.boundary` is `off` |
 
