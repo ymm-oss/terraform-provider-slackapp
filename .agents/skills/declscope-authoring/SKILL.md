@@ -3,14 +3,14 @@ name: declscope-authoring
 description: "Write or change Go code in a repository that runs declscope, which shows as a .declscope.y*ml or baseline file, //declscope: comments, or declscope in CI. Read this before adding, naming or moving a declaration, a helper that several files use, or a test. Read it too before splitting a file, writing a //declscope: directive, or acting on a declscope diagnostic. Covers where code belongs, naming it accurately, and fixes that hide a problem."
 license: MIT
 x-embedded-by: declscope
-x-embedded-version: 0.27.0
-x-embedded-at: "2026-12-14T19:20:43Z"
-x-embedded-digest: "sha256:99978f77327717b99663529263f4fb11558931b756871661e7b5d5fad2328608"
+x-embedded-version: 0.28.0
+x-embedded-at: "2026-12-17T09:59:21Z"
+x-embedded-digest: "sha256:088cec2c2b5120bad2b8ecbd67c7d4527c8af3fbd7568c05ebbe39d2bcd18ef7"
 ---
 
 # Writing code under declscope
 
-Written against **declscope 0.27.0**. Check the version first with `declscope -V=full`: this describes how that release behaves, not how an older one does.
+Written against **declscope 0.28.0**. Check the version first with `declscope -V=full`: this describes how that release behaves, not how an older one does.
 
 This skill is for everyday work in a repository that already runs declscope. Introducing it, choosing its configuration, and clearing the whole repository's baseline are in [declscope-adoption](../declscope-adoption/SKILL.md), installed beside this one. Changing one package whose findings are baselined, including clearing its entries, is in [Changing a package that has a baseline](#changing-a-package-that-has-a-baseline). What each directive and config key means is in [the README](https://github.com/mpyw/declscope#readme).
 
@@ -26,6 +26,7 @@ A file is a namespace. Its name comes from the file name: `user_repository.go` i
 | Exported | `shared` | Any file of the package |
 | With `//declscope:shared`, or in a file with one above the package clause | `shared` | Any file of the package |
 | With `//declscope:private`, or in a file with one above the package clause | `private` | Its own namespace only |
+| With `//declscope:shared(test)`, or in a file with one above the package clause | `shared(test)` | Its own namespace, and every `_test.go` file of the package |
 
 **A field or an interface method takes the nearest scope stated for it.** The order is its own directive, its type's, a file-level one, then the default. With nothing stated, an unexported field of an exported type is private.
 
@@ -106,6 +107,7 @@ When the new code uses a private declaration of another file, declscope reports 
 | Has no directive | Ask whose concept it is. When it belongs to its file's concept, such as `parseExpr` in `parser.go`, write `//declscope:shared // <who uses it>` on it and leave it. When its file was only its first caller, such as a general helper now used twice, move it to a file named for its concept. That file may exist already, or be new. Then share it. Moving it changes its baseline key, so do it only when you can finish, as above |
 | Has a bare `//declscope:private` of its own, such as `-fix` writes for `surplus` | It only records that nothing else read it yet. Delete it, and treat the declaration as in the row above |
 | Is private through a directive on its file, block or type | That decides the whole, not this declaration. Write `//declscope:shared // <who uses it>` on it as a stated exception, as the first row does |
+| Has `//declscope:shared(test)` | That is a decision too: production code outside its namespace was not meant to use it. Treat it as the next row does |
 | Has `//declscope:private` with a reason | That is a decision. Ask the owner whether it still holds. When it no longer does, replace it with `//declscope:shared // <who uses it>`. When it does, or nobody can answer, put the new code beside it after all. When the use sits inside an existing function, an ignore with its reason is the last resort |
 
 When the naming rule reports that a new name cannot carry the file's namespace, see [In a package that has a baseline](naming.md#in-a-package-that-has-a-baseline).
@@ -192,11 +194,11 @@ The namespace does not follow the subject's `//declscope:namespace`. If `user_ex
 | The test calls | Put it |
 | --- | --- |
 | Unexported code of one file | That file's `_test.go` |
-| Unexported code of two files | Split the test, or test through a shared entry point |
+| Unexported code of two files | Split the test, or test through a shared entry point. A test that drives the whole package, such as an end-to-end or generated-input test, may stay whole: put `//declscope:shared(test) // <which test uses it>` on each production declaration it calls |
 | A helper shared by several test files | A test file named for the helper, such as `fixture_test.go`. Put `//declscope:shared // <which tests use it>` on the helper |
 | Only exported names | Anywhere, including `package x_test` |
 
-**Uses only in `_test.go` files mean the test is misplaced.** Move the test. Never widen production code for a test, and never let `-fix` insert `//declscope:shared` for one.
+**Uses only in `_test.go` files first ask whether the test is misplaced.** A test of one file goes in that file's `_test.go`. When the test belongs elsewhere by nature, open each declaration it uses with `//declscope:shared(test) // <which test uses it>`. Never use `//declscope:shared` for a test. `-fix` inserts `shared(test)` where every use from another namespace is in a test file.
 
 ## Directives
 
@@ -205,6 +207,7 @@ Only the exact form `//declscope:name` is a directive: a line comment, no space 
 | Directive | Where it goes | Note |
 | --- | --- | --- |
 | `//declscope:shared`, `//declscope:private` | The doc comment of the declaration, or trailing its first or last line | On a block, it reaches every spec in it |
+| `//declscope:shared(test)` | The same places as `//declscope:shared`, but never in a `_test.go` file | Exactly this spelling. `shared( test )`, `shared (test)` and any other form are malformed |
 | The same, file-level | Above the package clause | Reaches every declaration in the file, members included |
 | `//declscope:ignore <rules>` | The same places as either of the above. Rules are comma-separated | A bare ignore silences every rule except `overexported` |
 | `//declscope:namespace <name>` | Above the package clause | Below it, the `directive` rule reports it, and it has no effect. It also keeps a file name that follows the package's convention. On an existing file, it changes the baseline keys |
@@ -237,6 +240,7 @@ When another namespace uses a struct, give each field the smallest scope it need
 | A field no other namespace reads, under a `//declscope:shared` type | `//declscope:private`, after its doc comment and a `//` line |
 | A field another namespace reads, under a `//declscope:shared` type | None |
 | A field another namespace reads, under any other type | `//declscope:shared // <who reads it>` |
+| A field only tests of other namespaces read | `//declscope:shared(test) // <which test reads it>` |
 | An embedded field | None. It is not a target, and a directive there is reported as unused |
 
 **Do not restate the type's scope on a field.** It binds nothing and is reported as unused.
@@ -344,11 +348,13 @@ Test files and generated files are out of scope. `TestXxx` functions are exporte
 | `X is private to namespace "a"` (or `to the core namespace`), `but is used from namespace "b"`, or `X is declared private by ...` | Should your code live beside `X`? | Move your code beside `X` when it belongs there. Otherwise act on `X`'s directive as the table in [Adding a feature](#adding-a-feature) says, with or without a baseline. Inside a refactoring the user asked for, you may change a decided one, and say why |
 | `//declscope:shared on X: no use from another namespace is visible`, or `the file's //declscope:shared: no use ...` | Did the use that justified it go away? | Delete the directive |
 | `X takes shared scope from ..., but no use ...` | Does any other file read `X`? | When the directive is a file's or a block's, and most of its declarations get this report, it should not share the whole. Delete it, and write `//declscope:shared` on the few that other files use. Otherwise accept `-fix`'s `//declscope:private` on `X`, alone: take that edit from `declscope -fix -diff`, since a whole `-fix` run also widens every boundary report. When the file is ordered by reach, move `X` after the declarations of wider reach. See [Order by reach](#order-by-reach) |
+| `X is declared shared(test) by ..., but is used from namespace "b" outside its tests` | Should production code use `X` at all? | It was opened for tests only. Move your code beside `X`, or, when production code should use it, replace the directive with `//declscope:shared // <who uses it>` and say why. `-fix` does not change a directive written on `X` itself |
+| `//declscope:shared on X: every use from another namespace visible to declscope is in a test file, ...` | Is `X` shared only for tests? | Replace the directive with `//declscope:shared(test)`. `-fix` does not rewrite a directive written on `X` itself |
 | `unused //declscope:...` | Does the directive still change anything? | Delete it |
 | `X does not carry namespace "a"` | Is the name accurate, and is `X` in the right file? | See [naming.md](naming.md). Rename only when both answers are yes. The name the message suggests is one option, not the answer. See [When `-fix` renames](#when--fix-renames) |
 | `X is exported, but nothing outside ... uses it` (`declscope shrink`) | Does another package really need it? | See [Reading what shrink reports](#reading-what-shrink-reports) |
 
-**`-fix` widens. It does not draw boundaries.** On a boundary report, `-fix` inserts `//declscope:shared` instead of moving code. That also leaves the declaration in its first caller's file, with that caller's prefix. Read `-fix -diff` before `-fix`. It renames only under `rules.naming.fix: true`. See [When `-fix` renames](#when--fix-renames).
+**`-fix` widens. It does not draw boundaries.** On a boundary report, `-fix` inserts `//declscope:shared`, or `//declscope:shared(test)` when every use from another namespace is in a test file, instead of moving code. That also leaves the declaration in its first caller's file, with that caller's prefix. Read `-fix -diff` before `-fix`. It renames only under `rules.naming.fix: true`. See [When `-fix` renames](#when--fix-renames).
 
 ### When `-fix` renames
 
